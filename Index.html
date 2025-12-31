@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Case 8.1: FFR-CT vs Invasive FFR - Module 2</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root { --primary-blue: #2C5F7D; --light-blue: #52B5E5; --success-green: #2C5F2D; --warning-yellow: #FFC107; --danger-red: #DC3545; --page-bg: #F8F9FA; --text-dark: #212529; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; line-height: 1.6; color: var(--text-dark); background: var(--page-bg); }
+        .header { background: linear-gradient(135deg, var(--light-blue), var(--primary-blue)); color: white; padding: 40px 20px; text-align: center; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .header h1 { font-size: 2.5rem; margin-bottom: 10px; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 40px 20px; }
+        .case-section { background: white; padding: 35px; margin: 25px 0; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); }
+        .section-title { font-size: 1.8rem; color: var(--primary-blue); margin-bottom: 20px; border-bottom: 3px solid var(--light-blue); padding-bottom: 10px; }
+        .patient-card { background: linear-gradient(135deg, #E3F2FD, #BBDEFB); padding: 25px; border-radius: 10px; margin: 20px 0; border-left: 5px solid var(--primary-blue); }
+        .vital-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin: 20px 0; }
+        .vital-box { background: white; padding: 15px; border-radius: 8px; border-left: 4px solid var(--success-green); }
+        .vital-label { font-size: 0.9rem; color: var(--text-dark); opacity: 0.8; margin-bottom: 5px; }
+        .vital-value { font-size: 1.5rem; font-weight: 700; color: var(--primary-blue); }
+        .ai-analysis { background: #FFF9E6; padding: 25px; border-radius: 10px; margin: 20px 0; border-left: 5px solid var(--warning-yellow); }
+        .finding-box { background: white; padding: 20px; margin: 15px 0; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+        .severity-badge { padding: 6px 15px; border-radius: 15px; font-size: 0.85rem; font-weight: 600; }
+        .severity-high { background: #FFCDD2; color: #C62828; }
+        .severity-moderate { background: #FFF9C4; color: #F57F17; }
+        .severity-normal { background: #C8E6C9; color: #2C5F2D; }
+        .data-table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+        .data-table th, .data-table td { padding: 12px; text-align: left; border: 1px solid #DDD; }
+        .data-table th { background: var(--primary-blue); color: white; font-weight: 600; }
+        .data-table tr:nth-child(even) { background: #F8F9FA; }
+        .question-box { background: #E8F5E9; padding: 25px; margin: 25px 0; border-radius: 10px; border-left: 5px solid var(--success-green); }
+        .question-title { font-size: 1.3rem; font-weight: 700; color: var(--success-green); margin-bottom: 15px; }
+        .options { margin: 20px 0; }
+        .option { 
+            background: white; 
+            padding: 20px 25px; 
+            margin: 18px 0; 
+            border-radius: 8px; 
+            cursor: pointer; 
+            transition: all 0.3s; 
+            border: 2px solid transparent; 
+            line-height: 1.8;
+            font-size: 1.05rem;
+            display: block;
+        }
+        .option:hover { border-color: var(--light-blue); background: #E3F2FD; transform: translateX(5px); transition: all 0.3s; }
+        .option input[type="radio"] { margin-right: 15px; vertical-align: middle; }
+        .btn { display: inline-block; padding: 12px 30px; background: var(--primary-blue); color: white; border: none; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; transition: all 0.3s; }
+        .btn:hover { background: #1B5A8A; transform: translateY(-2px); }
+        .feedback { display: none; padding: 25px 30px; margin: 25px 0; border-radius: 10px; font-size: 1.05rem; line-height: 1.9; }
+        .feedback.correct { background: #C8E6C9; border-left: 6px solid var(--success-green); display: block; box-shadow: 0 3px 10px rgba(44,95,45,0.2); }
+        .feedback.incorrect { background: #FFCDD2; border-left: 6px solid var(--danger-red); display: block; box-shadow: 0 3px 10px rgba(220,53,69,0.2); }
+        .expert-commentary { background: linear-gradient(135deg, #E8EAF6, #C5CAE9); padding: 25px; border-radius: 10px; margin: 25px 0; border-left: 5px solid #5C6BC0; }
+        .comparison-card { background: #F5F5F5; padding: 20px; margin: 15px 0; border-radius: 8px; border-left: 4px solid var(--primary-blue); }
+        @media (max-width: 768px) { .vital-grid { grid-template-columns: 1fr; } }
+            strong { font-weight: 700; color: var(--primary-blue); }
+</style>
+</head>
+<body>
+    <div class="header">
+        <h1>📋 Case 8.1: FFR-CT vs Invasive FFR</h1>
+        <p>Concordance and Discordance Analysis</p>
+        <p style="margin-top: 10px; font-size: 0.95rem;">Module 2: Clinical Applications | Week 8</p>
+    </div>
+
+    <div class="container">
+        <div class="case-section">
+            <h2 class="section-title">Patient Presentation</h2>
+            <div class="patient-card">
+                <h3 style="color: var(--primary-blue); margin-bottom: 15px;">Clinical Scenario</h3>
+                <p style="line-height: 1.8; margin-bottom: 15px;">
+                    <strong>70-year-old male</strong> with exertional chest pressure referred for coronary evaluation. CCTA revealed intermediate LAD stenosis (55-60%). 
+                    FFR-CT was performed showing borderline value. Patient proceeded to invasive angiography for confirmation. 
+                    This case illustrates concordance analysis between non-invasive and invasive physiologic assessment.
+                </p>
+                <p><strong>Chief Complaint:</strong> "I get chest tightness when I walk my dog"</p>
+            </div>
+
+            <div class="vital-grid">
+                <div class="vital-box"><div class="vital-label">Age / Gender</div><div class="vital-value">70 / Male</div></div>
+                <div class="vital-box"><div class="vital-label">Blood Pressure</div><div class="vital-value">146/84 mmHg</div></div>
+                <div class="vital-box"><div class="vital-label">Heart Rate</div><div class="vital-value">72 bpm</div></div>
+                <div class="vital-box"><div class="vital-label">BMI</div><div class="vital-value">28.4 kg/m²</div></div>
+            </div>
+
+            <h3 style="color: var(--primary-blue); margin: 25px 0 15px 0;">Medical History</h3>
+            <ul style="line-height: 2; margin-left: 25px;">
+                <li>Hypertension (on amlodipine, lisinopril)</li>
+                <li>Hyperlipidemia (LDL 95 mg/dL on atorvastatin 40mg)</li>
+                <li>Type 2 Diabetes (HbA1c 7.1%)</li>
+                <li>Former smoker (quit 10 years ago)</li>
+                <li>Chronic kidney disease Stage 3a (eGFR 52 mL/min)</li>
+            </ul>
+        </div>
+
+        <div class="case-section">
+            <h2 class="section-title">Non-Invasive Assessment: FFR-CT</h2>
+            <div class="ai-analysis">
+                <h3 style="color: #F57F17; margin-bottom: 15px;">🤖 FFR-CT Results</h3>
+                <div class="finding-box">
+                    <h4 style="color: var(--primary-blue); margin-bottom: 15px;">Computational Fluid Dynamics Analysis</h4>
+                    <table class="data-table">
+                        <tr><th>Vessel</th><th>Stenosis %</th><th>FFR-CT Value</th><th>Interpretation</th></tr>
+                        <tr style="background: #FFF9E6;"><td><strong>Mid LAD</strong></td><td><strong>58%</strong></td><td><strong>0.76</strong></td><td><strong>⚠️ Borderline</strong></td></tr>
+                        <tr><td>LCX</td><td>30%</td><td>0.94</td><td>Non-significant</td></tr>
+                        <tr><td>RCA</td><td>35%</td><td>0.91</td><td>Non-significant</td></tr>
+                    </table>
+                    <p style="margin-top: 15px; padding: 12px; background: #FFF3E0; border-radius: 6px;">
+                        <strong>FFR-CT 0.76:</strong> Falls in gray zone (0.75-0.80). Borderline values require careful clinical correlation and may warrant invasive confirmation.
+                    </p>
+                </div>
+
+                <div class="finding-box">
+                    <h4 style="color: var(--primary-blue); margin-bottom: 15px;">Technical Quality Metrics</h4>
+                    <table class="data-table">
+                        <tr><th>Parameter</th><th>Value</th><th>Quality</th></tr>
+                        <tr><td>Image Quality Score</td><td>4/5</td><td>Good</td></tr>
+                        <tr><td>Agatston Score</td><td>420</td><td>Moderate calcification</td></tr>
+                        <tr><td>Heart Rate Variability</td><td><5 bpm</td><td>Excellent</td></tr>
+                        <tr><td>Motion Artifacts</td><td>Minimal</td><td>Acceptable</td></tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="case-section">
+            <h2 class="section-title">Invasive Assessment: Catheterization</h2>
+            <div class="ai-analysis">
+                <h3 style="color: #C62828; margin-bottom: 15px;">⚡ Invasive Angiography & FFR</h3>
+                <div class="finding-box">
+                    <h4 style="color: var(--primary-blue); margin-bottom: 15px;">Quantitative Coronary Angiography</h4>
+                    <table class="data-table">
+                        <tr><th>Vessel</th><th>Visual %</th><th>QCA %</th><th>Diameter</th><th>Length</th></tr>
+                        <tr><td><strong>Mid LAD</strong></td><td>60%</td><td>56%</td><td>2.8 mm → 1.2 mm</td><td>14 mm</td></tr>
+                        <tr><td>LCX</td><td>30%</td><td>28%</td><td>2.5 mm</td><td>-</td></tr>
+                        <tr><td>RCA</td><td>30-35%</td><td>32%</td><td>3.2 mm</td><td>-</td></tr>
+                    </table>
+                </div>
+
+                <div class="finding-box">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                        <h4 style="color: var(--primary-blue);">Invasive FFR Measurement</h4>
+                        <span class="severity-badge severity-normal">Non-Significant</span>
+                    </div>
+                    <table class="data-table">
+                        <tr><th>Measurement</th><th>Value</th><th>Details</th></tr>
+                        <tr><td><strong>Baseline Pd/Pa</strong></td><td>0.94</td><td>Pre-adenosine</td></tr>
+                        <tr><td><strong>Adenosine Dose</strong></td><td>140 mcg/kg/min IV</td><td>Maximum hyperemia</td></tr>
+                        <tr style="background: #E8F5E9;"><td><strong>FFR (hyperemic)</strong></td><td><strong>0.82</strong></td><td><strong>✅ Non-significant</strong></td></tr>
+                        <tr><td>iFR (resting)</td><td>0.91</td><td>Non-hyperemic index</td></tr>
+                        <tr><td>Pressure drift</td><td><0.02</td><td>Acceptable</td></tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="case-section">
+            <h2 class="section-title">Comparative Analysis</h2>
+            <div class="comparison-card">
+                <h3 style="color: var(--primary-blue); margin-bottom: 15px;">FFR-CT vs Invasive FFR: Discordance</h3>
+                <table class="data-table">
+                    <tr><th>Method</th><th>FFR Value</th><th>Threshold</th><th>Decision</th></tr>
+                    <tr style="background: #FFEBEE;"><td><strong>FFR-CT (non-invasive)</strong></td><td><strong>0.76</strong></td><td>≤0.80</td><td>Significant (borderline)</td></tr>
+                    <tr style="background: #E8F5E9;"><td><strong>Invasive FFR</strong></td><td><strong>0.82</strong></td><td>≤0.80</td><td>Non-significant</td></tr>
+                    <tr style="background: #FFF9E6;"><td colspan="4"><strong>Discordance:</strong> FFR-CT predicted significance (0.76) but invasive FFR non-significant (0.82). Δ = 0.06</td></tr>
+                </table>
+            </div>
+
+            <div class="finding-box">
+                <h4 style="color: var(--primary-blue); margin-bottom: 15px;">Potential Sources of Discordance</h4>
+                <ul style="line-height: 2; margin-left: 25px;">
+                    <li><strong>Borderline Values:</strong> Both 0.76 and 0.82 are near the 0.80 threshold—small measurement variations cross decision boundary</li>
+                    <li><strong>Calcification (Agatston 420):</strong> Moderate calcification can affect FFR-CT computational accuracy</li>
+                    <li><strong>Modeling Assumptions:</strong> FFR-CT uses population-based coronary resistance models; invasive FFR measures actual patient physiology</li>
+                    <li><strong>Microvascular Function:</strong> Impaired microcirculation (diabetes, CKD) affects hyperemic response</li>
+                    <li><strong>Diffuse Disease:</strong> FFR-CT may underestimate when diffuse atherosclerosis present (pressure recovery phenomenon)</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="question-box">
+            <div class="question-title">📊 Question 1: Discordance Interpretation</div>
+            <p style="margin-bottom: 15px;">FFR-CT was 0.76 but invasive FFR was 0.82. What is the most likely explanation for this discordance?</p>
+            <div class="options">
+                <label class="option"><input type="radio" name="q1" value="a"><strong>A)</strong> FFR-CT is inaccurate and should not be used clinically</label>
+                <label class="option"><input type="radio" name="q1" value="b"><strong>B)</strong> Both values are near threshold (gray zone), measurement variability expected</label>
+                <label class="option"><input type="radio" name="q1" value="c"><strong>C)</strong> Invasive FFR was performed incorrectly</label>
+                <label class="option"><input type="radio" name="q1" value="d"><strong>D)</strong> Patient likely has microvascular dysfunction making all FFR values unreliable</label>
+            </div>
+            <button class="btn" onclick="checkAnswer('q1', 'b')">Submit Answer</button>
+            <div id="feedback-q1" class="feedback"></div>
+        </div>
+
+        <div class="question-box">
+            <div class="question-title">💊 Question 2: Clinical Management</div>
+            <p style="margin-bottom: 15px;">Given invasive FFR 0.82 (non-significant) despite symptoms, what is the most appropriate management?</p>
+            <div class="options">
+                <label class="option"><input type="radio" name="q2" value="a"><strong>A)</strong> Proceed with PCI based on FFR-CT 0.76</label>
+                <label class="option"><input type="radio" name="q2" value="b"><strong>B)</strong> Defer PCI, optimize medical therapy, reassess symptoms</label>
+                <label class="option"><input type="radio" name="q2" value="c"><strong>C)</strong> Repeat invasive FFR to confirm</label>
+                <label class="option"><input type="radio" name="q2" value="d"><strong>D)</strong> PCI based on angiographic appearance (56% stenosis)</label>
+            </div>
+            <button class="btn" onclick="checkAnswer('q2', 'b')">Submit Answer</button>
+            <div id="feedback-q2" class="feedback"></div>
+        </div>
+
+        <div class="question-box">
+            <div class="question-title">🔬 Question 3: Concordance Statistics</div>
+            <p style="margin-bottom: 15px;">Studies show ~86% concordance between FFR-CT and invasive FFR. Where does discordance most commonly occur?</p>
+            <div class="options">
+                <label class="option"><input type="radio" name="q3" value="a"><strong>A)</strong> Severe stenoses (>90%)</label>
+                <label class="option"><input type="radio" name="q3" value="b"><strong>B)</strong> Mild stenoses (<40%)</label>
+                <label class="option"><input type="radio" name="q3" value="c"><strong>C)</strong> Borderline/gray zone values (0.75-0.85)</label>
+                <label class="option"><input type="radio" name="q3" value="d"><strong>D)</strong> Left main disease</label>
+            </div>
+            <button class="btn" onclick="checkAnswer('q3', 'c')">Submit Answer</button>
+            <div id="feedback-q3" class="feedback"></div>
+        </div>
+
+        <div class="expert-commentary">
+            <h3 style="color: #5C6BC0; margin-bottom: 15px;">👨‍⚕️ Expert Commentary</h3>
+            <p style="line-height: 1.8; margin-bottom: 15px;"><strong>This case illustrates critical concepts in FFR-CT validation and clinical application.</strong></p>
+            <p style="line-height: 1.8;"><strong>Key Teaching Points:</strong></p>
+            <ol style="margin-left: 25px; line-height: 2;">
+                <li><strong>Concordance Data:</strong> NXT Trial showed 86% agreement (κ=0.65) between FFR-CT and invasive FFR. PLATFORM study demonstrated 61% reduction in invasive angio showing no obstructive CAD with FFR-CT first strategy.</li>
+                <li><strong>Gray Zone (0.75-0.85):</strong> Most discordance occurs here. Both FFR-CT and invasive FFR have measurement variability (~±0.02-0.04). Values near threshold can flip between significant/non-significant with small variations.</li>
+                <li><strong>When Discordance Occurs:</strong> (a) Heavy calcification (Agatston >1000), (b) Small vessels (<2mm), (c) Diffuse disease, (d) Poor image quality, (e) Microvascular dysfunction</li>
+                <li><strong>Clinical Decisioning:</strong> Invasive FFR is gold standard when performed. In this case, FFR 0.82 = defer PCI per FAME trial. Optimize medical therapy (increase statin, add beta-blocker, ensure aspirin compliance).</li>
+                <li><strong>Cost-Effectiveness:</strong> FFR-CT first strategy cost-effective when it avoids unnecessary invasive procedures in 30-40% of patients. This patient needed cath anyway (borderline FFR-CT), but many don't.</li>
+            </ol>
+            <p style="margin-top: 20px; padding: 15px; background: white; border-radius: 6px; border-left: 4px solid #5C6BC0;">
+                <strong>Bottom Line:</strong> Defer PCI based on invasive FFR 0.82. Maximize GDMT: atorvastatin 80mg, add metoprolol 25mg BID, optimize diabetes control, consider ACE-I dose increase. Reassess symptoms in 4-6 weeks. Consider stress test if symptoms persist to assess ischemic burden and potentially evaluate for microvascular disease.
+            </p>
+        </div>
+
+        <div class="case-section">
+            <h2 class="section-title">Learning Objectives</h2>
+            <ul style="line-height: 2.2; margin-left: 25px;">
+                <li>✅ Understand concordance rates between FFR-CT and invasive FFR (86%)</li>
+                <li>✅ Recognize gray zone (0.75-0.85) as most common site of discordance</li>
+                <li>✅ Identify technical factors affecting FFR-CT accuracy</li>
+                <li>✅ Apply FAME trial data: invasive FFR is decision-maker when performed</li>
+                <li>✅ Understand measurement variability in physiologic testing</li>
+                <li>✅ Develop appropriate management for FFR-negative lesions with symptoms</li>
+                <li>✅ Integrate FFR-CT into cost-effective diagnostic algorithms</li>
+            </ul>
+        </div>
+
+        <div style="background: #F5F5F5; padding: 20px; border-radius: 8px; margin: 20px 0;">
+            <h3 style="color: var(--primary-blue); margin-bottom: 15px;">📚 Key References</h3>
+            <ol style="line-height: 2;">
+                <li>Nørgaard BL et al. NXT Trial. JACC. 2014;63(12):1145-1155. FFR-CT accuracy 86% vs invasive FFR.</li>
+                <li>Douglas PS et al. PLATFORM Trial. Eur Heart J. 2015;36(45):3359-3367. 61% reduction in non-obstructive caths.</li>
+                <li>Tonino PA et al. FAME Trial. N Engl J Med. 2009;360(3):213-224. FFR-guided PCI superior outcomes.</li>
+                <li>Cook CM et al. FFR Discordance Analysis. Circ Cardiovasc Interv. 2017;10(8):e005457.</li>
+            </ol>
+        </div>
+    </div>
+
+    <div style="background: var(--primary-blue); color: white; padding: 30px 20px; text-align: center; margin-top: 60px;">
+        <p style="font-size: 1.1rem; margin-bottom: 10px;"><strong>Case 8.1: FFR-CT vs Invasive FFR</strong></p>
+        <p>Module 2: Clinical Applications | Cardio AI Global Leadership Program</p>
+    </div>
+
+    <script>
+        function checkAnswer(questionId, correctAnswer) {
+            const selected = document.querySelector(`input[name="${questionId}"]:checked`);
+            const feedback = document.getElementById(`feedback-${questionId}`);
+            if (!selected) { alert('Please select an answer first.'); return; }
+            feedback.classList.remove('correct', 'incorrect');
+            if (selected.value === correctAnswer) {
+                feedback.classList.add('correct');
+                if (questionId === 'q1') feedback.innerHTML = `
+                        <strong>✅ Correct!</strong>
+
+                        <p style="margin-top: 25px; margin-bottom: 20px; line-height: 2.0;">
+                            Both values (0.76 and 0.82) are in the gray zone near the 0.80 threshold.
+                        </p>
+
+                        <p style="margin-bottom: 20px; line-height: 2.0;">
+                            Measurement variability of ±0.02-0.04 is expected for both techniques.
+                        </p>
+
+                        <p style="margin-bottom: 20px; line-height: 2.0;">
+                            The 0.06 difference could reflect normal variability, calcification effects on FFR-CT modeling, or microvascular factors.
+                        </p>
+
+                        <p style="margin-bottom: 20px; line-height: 2.0;">
+                            Neither test is "wrong"—they measure slightly different aspects of coronary physiology.
+                        </p>
+
+                    `;
+                else if (questionId === 'q2') feedback.innerHTML = `
+                        <strong>✅ Correct!</strong>
+
+                        <p style="margin-top: 25px; margin-bottom: 20px; line-height: 2.0;">
+                            FAME trial established FFR >0.80 = defer PCI.
+                        </p>
+
+                        <p style="margin-bottom: 20px; line-height: 2.0;">
+                            Invasive FFR 0.82 indicates no hemodynamically significant stenosis.
+                        </p>
+
+                        <p style="margin-bottom: 20px; line-height: 2.0;">
+                            Despite symptoms, revascularizing FFR-negative lesions does NOT improve outcomes.
+                        </p>
+
+                        <p style="margin-bottom: 20px; line-height: 2.0;">
+                            Optimize medical therapy: high-intensity statin, beta-blocker, aspirin, BP/DM control.
+                        </p>
+
+                        <p style="margin-bottom: 20px; line-height: 2.0;">
+                            If symptoms persist despite optimal medical therapy, consider stress imaging to quantify ischemic burden and evaluate for microvascular disease.
+                        </p>
+
+                    `;
+                else if (questionId === 'q3') feedback.innerHTML = `
+                        <strong>✅ Correct!</strong>
+
+                        <p style="margin-top: 25px; margin-bottom: 20px; line-height: 2.0;">
+                            Discordance between FFR-CT and invasive FFR occurs most commonly in the gray zone (0.75-0.85) where both methods have measurement variability.
+                        </p>
+
+                        <p style="margin-bottom: 20px; line-height: 2.0;">
+                            Values clearly >0.85 or <0.70 show excellent agreement (>95%).
+                        </p>
+
+                        <p style="margin-bottom: 20px; line-height: 2.0;">
+                            Cook et al.
+                        </p>
+
+                        <p style="margin-bottom: 20px; line-height: 2.0;">
+                            showed most disagreement in 0.75-0.80 range.
+                        </p>
+
+                        <p style="margin-bottom: 20px; line-height: 2.0;">
+                            Clinical pearl: When FFR-CT is borderline (0.75-0.80), proceed to invasive confirmation.
+                        </p>
+
+                    `;
+            } else {
+                feedback.classList.add('incorrect');
+                feedback.innerHTML = `
+                        <strong>❌ Incorrect.</strong>
+
+                        <p style="margin-top: 25px; margin-bottom: 20px; line-height: 2.0;">
+                            Review: Gray zone values (0.75-0.85) show most discordance.
+                        </p>
+
+                        <p style="margin-bottom: 20px; line-height: 2.0;">
+                            Invasive FFR is gold standard—defer PCI when FFR >0.80.
+                        </p>
+
+                        <p style="margin-bottom: 20px; line-height: 2.0;">
+                            Measurement variability expected near threshold.
+                        </p>
+
+                    `;
+            }
+        }
+    </script>
+</body>
+</html>
